@@ -25,11 +25,12 @@ To open videos from other apps with it: tap a video in, for example, your file m
 
 - Android asks you to confirm each time you move something to the trash. To skip that, go to **Choose folders**, scroll down and turn on **Without Android asking**.
 - It only plays videos on your phone. No streaming.
+- When Android asks for access, choose all videos. With only a few selected, the app shows just those.
 - Tested on an emulator. Very large (4K) videos have not been tested on a real phone yet.
 
 ## Privacy
 
-The app has no internet permission, so it can't send anything. No account, no ads, no tracking. If you have Android's own backup turned on, Google may include the app's settings in it, like with other apps.
+The app has no internet permission, so it can't send anything. No account, no ads, no tracking. If you have Android's own backup turned on, that backup also holds what this app remembers, such as your settings, what you opened and where you stopped.
 
 ## Build it yourself
 

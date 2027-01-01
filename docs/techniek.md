@@ -24,3 +24,5 @@ Controle: `apksigner verify --print-certs app-release.apk`; de SHA-256 van het c
 - Losse ondertitel: één item vervangen in de speler werkt niet (Media3 ziet dezelfde video en slaat de ondertitel over), daarom gaat de hele rij opnieuw.
 - `TextureView` in plaats van `SurfaceView`, net als in LTC Galerij.
 - Mappen: `MapKeuze` bewaart per map aan of uit; de langste passende map wint. Standaard alleen `Download/`.
+- Bekend: kijkplekken horen bij het nummer dat Android aan een video geeft. Leest de telefoon zijn media opnieuw in (nieuwe telefoon), dan kan een plek bij een andere video terechtkomen.
+- Bekend: kies je op Android 14 of nieuwer alleen een paar video's in plaats van alles, dan toont de app alleen die, zonder uitleg.

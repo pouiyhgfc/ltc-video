@@ -11,8 +11,8 @@ android {
         applicationId = "nl.ltc.video"
         minSdk = 33
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.1.1"
         // gewone telefoons; x86_64 alleen voor de proeftelefoon op de computer (-Pproef)
         ndk { abiFilters += if (providers.gradleProperty("proef").isPresent) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a") }
     }
