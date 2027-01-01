@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zwart">#000000</color>
+    <!-- Alleen voor het opstartmoment; de rest van het uiterlijk komt uit LtcTheme (Compose). -->
+    <style name="Theme.Ltc" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/zwart</item>
+    </style>
+</resources>
