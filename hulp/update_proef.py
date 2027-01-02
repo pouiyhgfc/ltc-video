@@ -76,12 +76,17 @@ def wacht(patroon, seconden=40):
         if p := vind(patroon, x):
             return p
         time.sleep(1)
+    vast(f"NIET GEVONDEN: {patroon}\nOp het scherm: {re.findall(r'text=.([^<>]+?). resource', x)}")
+
+
+def vast(waarom):
     foto("vast")
+    print("gevraagd:", vragen, flush=True)
+    print(sh(f"logcat -d -s ActivityManager:I ActivityTaskManager:I | grep {APP} | tail -25", ok=False), flush=True)
     adb("root", ok=False)
     time.sleep(3)
-    print("gevraagd:", vragen, "\nopgeslagen:", sh(f"cat /data/data/{APP}/shared_prefs/updates.xml; date +%s", ok=False), flush=True)
-    print(sh(f"logcat -d -t 4000 | grep -E 'Force stopping|Killing|am_|AndroidRuntime|{APP}' | tail -40", ok=False), flush=True)
-    sys.exit(f"NIET GEVONDEN: {patroon}\nOp het scherm: {re.findall(r'text=.([^<>]+?). resource', x)}")
+    print("opgeslagen:", sh(f"cat /data/data/{APP}/shared_prefs/updates.xml; date +%s", ok=False), flush=True)
+    sys.exit(waarom)
 
 
 def tik(patroon, **k):
@@ -103,6 +108,17 @@ def wacht_op_kijken():
         time.sleep(0.5)
     time.sleep(3)
     return vragen.count("/latest/download/update.txt")
+
+
+def schoon():
+    """Alsof hij net is geïnstalleerd, en één keer geopend."""
+    sh(f"pm clear {APP}")
+    sh(f"pm grant {APP} {RECHT}")
+    time.sleep(3)  # Android sluit de app na het wissen soms nog een keer af
+    vragen.clear()
+    start()
+    if (n := wacht_op_kijken()) != 1:
+        vast(f"{n} keer gekeken bij de eerste keer openen, verwacht 1")
 
 
 def code():
@@ -165,11 +181,7 @@ def main():
     tik("Update")
     # de som van de vorige update.txt klopt niet met dit bestand: eerst opnieuw laten kijken
     wacht("The download didn't work. Nothing changed.")
-    sh(f"pm clear {APP}")
-    sh(f"pm grant {APP} {RECHT}")
-    vragen.clear()
-    start()
-    wacht_op_kijken()
+    schoon()
     start()
     tik("Version 9.1 is ready")
     tik("Update")
@@ -185,11 +197,7 @@ def main():
     print("5. Echte update", flush=True)
     zet_klaar(PROEF / "nieuw.apk")
     for keer in range(5):  # een nieuwe app vindt hem altijd, en laat hem pas bij de volgende keer openen zien
-        sh(f"pm clear {APP}")
-        sh(f"pm grant {APP} {RECHT}")
-        vragen.clear()
-        start()
-        wacht_op_kijken()
+        schoon()
         zeg(vind("Version 9.1 is ready", scherm()) is None, f"verschijnt niet terwijl je bezig bent ({keer + 1})")
         start()
         wacht("Version 9.1 is ready")
