@@ -121,9 +121,10 @@ class Updates private constructor(private val app: Context) {
             } finally {
                 _stand.update { it.copy(deel = null) }
             }
+            _stand.update { it.copy(melding = melding) }
             // misschien is de uitgave intussen vervangen of ingetrokken: dan werkt de volgende poging wel
             if (melding != null) try { ververs() } catch (e: Exception) { if (e is CancellationException) throw e }
-            _stand.update { it.copy(nieuw = bewaard(), melding = melding) }
+            _stand.update { it.copy(nieuw = bewaard()) }
         }
     }
 

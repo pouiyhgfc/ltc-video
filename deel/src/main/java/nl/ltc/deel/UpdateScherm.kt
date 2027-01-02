@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ fun UpdateRegel() {
         updates.kijk()
     }
     val nieuw = stand.nieuw
+    LaunchedEffect(nieuw == null) { if (nieuw == null) open = false } // ingetrokken: springt later niet vanzelf weer open
     if (toon && stand.aan && nieuw != null) Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -108,6 +110,7 @@ fun UpdateInstelling() {
     val stand by updates.stand.collectAsStateWithLifecycle()
     var open by rememberSaveable { mutableStateOf(false) }
     val nieuw = stand.nieuw
+    LaunchedEffect(nieuw == null) { if (nieuw == null) open = false } // ingetrokken: springt later niet vanzelf weer open
     Kopje("Updates")
     Rij(
         titel = "Look for updates",
