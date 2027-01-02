@@ -20,7 +20,8 @@ Zonder `LTC_SLEUTEL` wordt de standaardsleutel van Android gebruikt, alleen om t
 Controle: `apksigner verify --print-certs app-release.apk`; de SHA-256 van het certificaat begint met `b83e300d`.
 
 ## Nieuwe versie uitbrengen
-De downloadknop in de README wijst naar `LTC-Video.apk` op de branch `download`. Die branch bevat alleen de app, zodat `main` klein blijft.
+De README is de korte pagina met de download, `docs/guide.md` de uitgebreide uitleg.
+De downloadknop wijst naar `LTC-Video.apk` op de branch `download`. Die branch bevat alleen de app, zodat `main` klein blijft.
 Ondertekende app bouwen, op `download` het bestand vervangen, en op `main` versie en grootte in `docs/download.svg` bijwerken.
 
 ## Om te weten
