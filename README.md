@@ -2,7 +2,7 @@
 
 A simple video player. It only shows videos from the folders you choose.
 
-[<img src="docs/download.svg" alt="Download LTC Video" width="360">](https://github.com/pouiyhgfc/ltc-video/releases/latest/download/LTC-Video.apk)
+[<img src="docs/download.svg" alt="Download LTC Video" width="360">](https://github.com/pouiyhgfc/ltc-video/raw/download/LTC-Video.apk)
 
 - Starts with just Downloads, you add other folders yourself
 - Continues where you stopped

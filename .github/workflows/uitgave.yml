@@ -24,7 +24,7 @@ jobs:
           bouw=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
           "${bouw}apksigner" verify --print-certs "$apk" | tee certificaat.txt
           grep -q "SHA-256 digest: $(lees sleutel)$" certificaat.txt
-          "${bouw}aapt2" dump badging "$apk" | head -1 | tee pakket.txt
+          "${bouw}aapt2" dump badging "$apk" > pakket.txt
           grep -qF "name='$(lees app)' versionCode='$code' versionName='$versie'" pakket.txt
           python3 hulp/maak_update_txt.py "$apk" "$code" "$versie" nieuw.txt > update.txt
           cat update.txt

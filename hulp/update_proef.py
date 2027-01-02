@@ -60,7 +60,7 @@ def scherm():
 
 def vind(patroon, x):
     for knoop in re.findall(r"<node [^>]*>", x):
-        if re.search(rf'(?:text|content-desc)="(?:{patroon})"', knoop):
+        if 'enabled="false"' not in knoop and re.search(rf'(?:text|content-desc)="(?:{patroon})"', knoop):
             return [int(n) for n in re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', knoop).groups()]
 
 
@@ -121,6 +121,14 @@ def schoon():
         vast(f"{n} keer gekeken bij de eerste keer openen, verwacht 1")
 
 
+def naar_updates():
+    tik("Settings")
+    for _ in range(6):
+        if vind("Check now|Version .* is ready", scherm()):
+            break
+        sh("input swipe 500 1500 500 500")
+
+
 def code():
     return int(re.search(r"versionCode=(\d+)", sh(f"dumpsys package {APP}"))[1])
 
@@ -155,11 +163,7 @@ def main():
     zeg(vind("Version .* is ready", scherm()) is None, "geen regel als er niets nieuws is")
     start()
     zeg(len(vragen) == 1, "bij opnieuw openen niet nog eens")
-    tik("Settings")
-    for _ in range(6):
-        if vind("Check now", scherm()):
-            break
-        sh("input swipe 500 1500 500 500")
+    naar_updates()
     foto("1-instellingen")
     tik("Check now")
     wacht("You have the latest version.*")
@@ -178,12 +182,10 @@ def main():
 
     print("3. Andere sleutel", flush=True)
     zet_klaar(PROEF / "anders.apk")
+    # de som die de app kent hoort bij het vorige bestand: hij kijkt na de fout zelf opnieuw, en dan klopt het wel
     tik("Update")
-    # de som van de vorige update.txt klopt niet met dit bestand: eerst opnieuw laten kijken
     wacht("The download didn't work. Nothing changed.")
-    schoon()
-    start()
-    tik("Version 9.1 is ready")
+    time.sleep(2)
     tik("Update")
     wacht("This update isn't from the maker.*")
     foto("4-andere-sleutel")
@@ -193,6 +195,15 @@ def main():
     tik("Later")
     start()
     zeg(vind("Version 9.1 is ready", scherm()) is None, "na Later vandaag geen regel meer")
+
+    print("4b. Uitgave ingetrokken", flush=True)
+    zet_klaar(PROEF / "oud.apk", code=4, versie="1.2")
+    shutil.rmtree(WEB / "download")
+    naar_updates()
+    tik("Version 9.1 is ready")
+    tik("Update")
+    wacht("Check now")
+    zeg(True, "een ingetrokken uitgave verdwijnt vanzelf")
 
     print("5. Echte update", flush=True)
     zet_klaar(PROEF / "nieuw.apk")

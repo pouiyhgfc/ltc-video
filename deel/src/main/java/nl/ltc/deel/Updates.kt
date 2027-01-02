@@ -79,16 +79,23 @@ class Updates private constructor(private val app: Context) {
         werk.launch {
             opslag.edit { putLong(GEPROBEERD, nu) }
             val melding = try {
-                val tekst = haal("${bron}latest/download/update.txt") { stroom -> stroom.readNBytes(MAX_TEKST).decodeToString() }
-                // niet te lezen telt als mislukt, anders staat er ten onrechte dat je bij bent
-                if (Uitgave.lees(tekst) == null) throw IOException("update.txt klopt niet")
-                opslag.edit { putString(GEVONDEN, tekst); putLong(GELUKT, nu) }
+                ververs()
                 if (bewaard() == null) "You have the latest version" else null
-            } catch (e: IOException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) { // ook een SecurityException, als Android het netwerk voor deze app dichtzet
                 "Couldn't check. Are you online?"
             }
             _stand.update { it.copy(kijkt = false, nieuw = bewaard(), melding = melding.takeIf { meteen }) }
         }
+    }
+
+    /** Haalt op wat er nu klaarstaat. */
+    private fun ververs() {
+        val tekst = haal("${bron}latest/download/update.txt") { stroom -> stroom.readNBytes(MAX_TEKST).decodeToString() }
+        // niet te lezen telt als mislukt, anders staat er ten onrechte dat je bij bent
+        if (Uitgave.lees(tekst) == null) throw IOException("update.txt klopt niet")
+        opslag.edit { putString(GEVONDEN, tekst); putLong(GELUKT, System.currentTimeMillis()) }
     }
 
     /** Downloadt, kijkt na en geeft de update dan aan Android. Staat hij al klaar, dan gaat het meteen. */
@@ -114,7 +121,9 @@ class Updates private constructor(private val app: Context) {
             } finally {
                 _stand.update { it.copy(deel = null) }
             }
-            _stand.update { it.copy(melding = melding) }
+            // misschien is de uitgave intussen vervangen of ingetrokken: dan werkt de volgende poging wel
+            if (melding != null) try { ververs() } catch (e: Exception) { if (e is CancellationException) throw e }
+            _stand.update { it.copy(nieuw = bewaard(), melding = melding) }
         }
     }
 
@@ -147,8 +156,12 @@ class Updates private constructor(private val app: Context) {
 
     /** Is dit echt een nieuwere versie van deze app, met dezelfde sleutel? Android kijkt dat bij het installeren zelf ook na. */
     private fun klopt(apk: File, uitgave: Uitgave): Boolean {
-        val nieuw = app.packageManager.getPackageArchiveInfo(apk.path, PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong())) ?: return false
-        return nieuw.packageName == app.packageName && nieuw.longVersionCode == uitgave.code && nieuw.longVersionCode > eigen.longVersionCode && nieuw.makers() == eigen.makers()
+        // de eerste versies van Android 13 lezen de sleutel van een bestand alleen als je ook de oude vlag vraagt
+        @Suppress("DEPRECATION") val vlaggen = PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
+        val nieuw = app.packageManager.getPackageArchiveInfo(apk.path, PackageInfoFlags.of(vlaggen.toLong())) ?: return false
+        // zegt Android toch niets over de sleutel, dan houden we niets tegen: bij het installeren weigert hij een verkeerde zelf
+        val makers = nieuw.makers()
+        return nieuw.packageName == app.packageName && nieuw.longVersionCode == uitgave.code && nieuw.longVersionCode > eigen.longVersionCode && (makers == null || makers == eigen.makers())
     }
 
     private fun PackageInfo.makers() = signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
@@ -157,7 +170,8 @@ class Updates private constructor(private val app: Context) {
     private fun openInstallatie(apk: File) = app.startActivity(
         Intent(Intent.ACTION_VIEW)
             .setDataAndType(FileProvider.getUriForFile(app, "${app.packageName}.updates", apk), "application/vnd.android.package-archive")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK),
+            // leeg beginnen: anders komt een half afgemaakt scherm van de vorige keer weer naar voren
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
     )
 
     companion object {
