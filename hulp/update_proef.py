@@ -82,7 +82,7 @@ def wacht(patroon, seconden=40):
 def vast(waarom):
     foto("vast")
     print("gevraagd:", vragen, flush=True)
-    print(sh(f"logcat -d -s ActivityManager:I ActivityTaskManager:I | grep {APP} | tail -25", ok=False), flush=True)
+    print(sh(f"logcat -d -s ActivityManager:I ActivityTaskManager:I ConnectivityService:I | grep -E '{APP}|CONNECTED|VALIDATED' | tail -25", ok=False), flush=True)
     adb("root", ok=False)
     time.sleep(3)
     print("opgeslagen:", sh(f"cat /data/data/{APP}/shared_prefs/updates.xml; date +%s", ok=False), flush=True)
@@ -154,12 +154,21 @@ def main():
     sh("settings put global package_verifier_user_consent -1", ok=False)
     sh("settings put global hide_error_dialogs 1", ok=False)
 
+    for _ in range(60):  # vlak na het opstarten heeft de telefoon nog geen netwerk
+        if "1 received" in sh("ping -c 1 -W 1 10.0.2.2", ok=False):
+            break
+        time.sleep(1)
+    else:
+        sys.exit("De nagebootste telefoon krijgt geen netwerk")
+
     print("1. Geen update", flush=True)
     zet_klaar(PROEF / "oud.apk", code=4, versie="1.2")
     verse_app()
     oud = code()
     start()
-    zeg(wacht_op_kijken() == 1, "precies één keer gekeken")
+    if (n := wacht_op_kijken()) != 1:
+        vast(f"{n} keer gekeken bij de eerste keer openen, verwacht 1")
+    zeg(True, "precies één keer gekeken")
     zeg(vind("Version .* is ready", scherm()) is None, "geen regel als er niets nieuws is")
     start()
     zeg(len(vragen) == 1, "bij opnieuw openen niet nog eens")
