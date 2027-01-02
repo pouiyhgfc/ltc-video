@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -123,7 +124,8 @@ fun UpdateInstelling() {
             },
             Modifier.padding(top = 2.dp, bottom = 12.dp),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // onder elkaar als het niet past, bijvoorbeeld met grote letters
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             if (nieuw != null) HoofdKnop("Update to ${nieuw.versie}", { open = true })
             StilleKnop("Check for updates", { updates.kijk(meteen = true) }, aan = !stand.kijkt && stand.deel == null)
         }

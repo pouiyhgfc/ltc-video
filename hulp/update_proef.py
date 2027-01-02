@@ -110,10 +110,13 @@ def wacht_op_kijken():
     return vragen.count("/latest/download/update.txt")
 
 
-def schoon():
+def schoon(met_recht=True):
     """Alsof hij net is geïnstalleerd, en één keer geopend."""
     sh(f"pm clear {APP}")
-    geef_recht()
+    if met_recht:
+        geef_recht()
+    elif RECHT == "alle-bestanden":
+        sh(f"appops set --uid {APP} MANAGE_EXTERNAL_STORAGE default")
     time.sleep(3)  # Android sluit de app na het wissen soms nog een keer af
     vragen.clear()
     start()
@@ -234,6 +237,16 @@ def main():
     tik("Update")
     wacht("That update was withdrawn.*")
     zeg(True, "een ingetrokken uitgave verdwijnt vanzelf")
+
+    if RECHT != "geen":
+        print("4c. Zonder toegang", flush=True)
+        zet_klaar(PROEF / "nieuw.apk")
+        schoon(met_recht=False)
+        start()
+        wacht("Allow access")
+        wacht("Version 9.1 is ready")
+        foto("4c-zonder-toegang")
+        zeg(True, "ook zonder toegang zie je de update")
 
     print("5. Echte update", flush=True)
     zet_klaar(PROEF / "nieuw.apk")

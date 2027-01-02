@@ -10,9 +10,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,12 +65,13 @@ fun Context.openAppInstellingen(actie: String) {
 
 @Composable
 private fun ToegangScherm(app: String, uitleg: String, knop: String, onKnop: () -> Unit) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
-        modifier = Modifier.fillMaxSize().background(LtcKleuren.vlak0).padding(30.dp),
-    ) {
-        Text(app, style = MaterialTheme.typography.headlineMedium, color = LtcKleuren.tekst)
-        Uitleg(uitleg)
-        HoofdKnop(knop, onKnop)
+    Box(Modifier.fillMaxSize().background(LtcKleuren.vlak0)) {
+        Column(verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically), modifier = Modifier.fillMaxSize().padding(30.dp)) {
+            Text(app, style = MaterialTheme.typography.headlineMedium, color = LtcKleuren.tekst)
+            Uitleg(uitleg)
+            HoofdKnop(knop, onKnop)
+        }
+        // ook zonder toegang: anders hoort iemand die geen toegang geeft nooit van een update
+        Box(Modifier.statusBarsPadding()) { UpdateRegel() }
     }
 }
