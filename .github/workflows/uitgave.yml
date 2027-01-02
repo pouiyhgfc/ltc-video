@@ -1,0 +1,31 @@
+name: Uitgave
+
+# Maakt een release van de app die op de branch `uitgave` staat. De sleutel komt nooit op GitHub, dus ondertekenen gebeurt
+# daarbuiten (hulp/uitgeven.py in ltc-website). Hetzelfde bestand voor alle LTC-apps; wat verschilt staat in uitgave.txt.
+on:
+  push:
+    branches: ["uitgave"]
+
+permissions:
+  contents: write
+
+jobs:
+  uitgave:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nakijken en release maken
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set -euo pipefail
+          lees() { sed -n "s/^$1=//p" uitgave.txt; }
+          apk=$(lees bestand); versie=$(lees versie); code=$(lees code)
+          bouw=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "${bouw}apksigner" verify --print-certs "$apk" | tee certificaat.txt
+          grep -q "SHA-256 digest: $(lees sleutel)$" certificaat.txt
+          "${bouw}aapt2" dump badging "$apk" > pakket.txt
+          grep -qF "name='$(lees app)' versionCode='$code' versionName='$versie'" pakket.txt
+          python3 hulp/maak_update_txt.py "$apk" "$code" "$versie" nieuw.txt > update.txt
+          cat update.txt
+          gh release create "v$versie" "$apk" update.txt --title "$(lees naam) $versie" --notes-file nieuw.txt --target "$(lees commit)"

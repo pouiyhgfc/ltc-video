@@ -1,0 +1,7 @@
+naam=LTC Video
+app=nl.ltc.video
+versie=1.2.2
+code=6
+bestand=LTC-Video.apk
+sleutel=b83e300df93ad2c75612c1d386f2120ccc93b3b8dd766eb884370d81065ec544
+commit=56a5857c6fb0d0f5e54c697ddbe86df6a7b84974
