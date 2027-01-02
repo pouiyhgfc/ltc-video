@@ -25,15 +25,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/** Kiezen welke mappen meedoen. [aantallen]: per map met inhoud hoeveel erin zit, ook van mappen die uit staan. */
+/** De instellingen van een app met mappen: welke meedoen, verwijderen en updates. [aantallen]: per map met inhoud hoeveel erin zit, ook van mappen die uit staan. */
 @Composable
 fun MappenScherm(keuze: MapKeuze, aantallen: Map<String, Int>, wat: Pair<String, String>, uitleg: String, metVerwijderRecht: Boolean, onTerug: () -> Unit) {
     val regels by keuze.regels.collectAsStateWithLifecycle()
     // de volgorde blijft staan zolang je kiest, anders springt een rij weg onder je vinger
     val mappen = remember(aantallen.keys) { aantallen.keys.sortedWith(compareByDescending<String> { magMap(it, regels) }.thenByDescending { aantallen[it] ?: 0 }) }
-    VolScherm("Folders", onTerug) {
+    VolScherm("Settings", onTerug) {
         LazyColumn(Modifier.weight(1f)) {
-            item { Uitleg(uitleg, Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) }
+            item {
+                Kopje("Folders")
+                Uitleg(uitleg, Modifier.padding(start = 18.dp, end = 18.dp, bottom = 8.dp))
+            }
             items(mappen, key = { it }) { map ->
                 val aan = magMap(map, regels)
                 val n = aantallen[map] ?: 0
@@ -48,6 +51,7 @@ fun MappenScherm(keuze: MapKeuze, aantallen: Map<String, Int>, wat: Pair<String,
                 )
             }
             if (metVerwijderRecht) item { VerwijderRecht() }
+            item { UpdateInstelling() }
         }
     }
 }

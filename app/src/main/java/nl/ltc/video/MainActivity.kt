@@ -69,6 +69,7 @@ import nl.ltc.deel.MenuRegel
 import nl.ltc.deel.MetRecht
 import nl.ltc.deel.Plaatje
 import nl.ltc.deel.Rij
+import nl.ltc.deel.UpdateRegel
 import nl.ltc.deel.ZoekKop
 import nl.ltc.deel.deel
 import nl.ltc.deel.duurTekst
@@ -87,7 +88,7 @@ class MainActivity : LtcActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         toonLtc {
-            MetRecht(Manifest.permission.READ_MEDIA_VIDEO, "LTC Video", "The app shows videos from the folders you choose, starting with just Downloads. It needs access to your videos for that. Nothing is sent to the internet.") { VideoApp() }
+            MetRecht(Manifest.permission.READ_MEDIA_VIDEO, "LTC Video", "The app shows videos from the folders you choose, starting with just Downloads. It needs access to your videos for that. Your videos never leave your phone.") { VideoApp() }
         }
     }
 }
@@ -145,8 +146,9 @@ private fun VideoApp(model: VideoModel = viewModel()) {
             if (zoekt != null) ZoekKop(zoekt.orEmpty(), "Search for a video", { zoekt = it }, { zoekt = null })
             else Kop("Videos") {
                 Knop(Deel.drawable.ic_zoeken, "Search", { zoekt = "" })
-                Knop(Deel.drawable.ic_map, "Choose folders", { mappenOpen = true })
+                Knop(Deel.drawable.ic_instellingen, "Settings", { mappenOpen = true })
             }
+            UpdateRegel()
             when {
                 alles == null -> Unit
                 zichtbaar.isEmpty() -> Leeg(

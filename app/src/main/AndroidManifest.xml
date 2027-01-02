@@ -4,8 +4,7 @@
 
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.MANAGE_MEDIA" />
-    <!-- Nooit internet, ook niet als een bibliotheek het meebrengt -->
-    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Internet is alleen voor updates, zie deel/ -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application
@@ -13,7 +12,10 @@
         android:icon="@mipmap/ic_launcher"
         android:label="LTC Video"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Ltc">
+        android:theme="@style/Theme.Ltc"
+        android:usesCleartextTraffic="${zonderSlot}">
+        <meta-data android:name="ltc.updates" android:value="${updates}" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

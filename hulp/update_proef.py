@@ -1,0 +1,206 @@
+"""Speelt een update na op een nagebootste telefoon: oude app erop, nieuwe op een eigen servertje, en dan op de knoppen drukken.
+
+Verwacht in de map PROEF: oud.apk, nieuw.apk (versie 9.1, zelfde sleutel), anders.apk (andere sleutel). Schermbeelden komen in PROEF/beeld.
+Gebruik: python3 hulp/update_proef.py PROEF nl.ltc.video android.permission.READ_MEDIA_VIDEO
+"""
+import functools, http.server, os, re, shutil, subprocess, sys, threading, time
+from pathlib import Path
+
+PROEF, APP, RECHT = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+WEB, BEELD = PROEF / "web", PROEF / "beeld"
+BESTAND = "LTC-Proef.apk"
+vragen = []
+
+
+def adb(*a, ok=True):
+    return subprocess.run(["adb", *a], check=ok, capture_output=True, text=True).stdout
+
+
+def sh(t, ok=True):
+    return adb("shell", t, ok=ok)
+
+
+class Server(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        vragen.append(self.path)
+        super().do_GET()
+
+    def log_message(self, *a):
+        pass
+
+
+def zet_klaar(apk, code=91, versie="9.1", stuk=False):
+    shutil.rmtree(WEB, ignore_errors=True)
+    (WEB / "latest/download").mkdir(parents=True)
+    (WEB / f"download/v{versie}").mkdir(parents=True)
+    doel = WEB / f"download/v{versie}" / BESTAND
+    shutil.copy(apk, doel)
+    (PROEF / "nieuw.md").write_text("- Proef met updates\n- Nog een regel\n")
+    maak = Path(__file__).with_name("maak_update_txt.py")
+    tekst = subprocess.run([sys.executable, maak, doel, str(code), versie, PROEF / "nieuw.md"], check=True, capture_output=True, text=True).stdout
+    (WEB / "latest/download/update.txt").write_text(tekst)
+    if stuk:
+        with open(doel, "r+b") as f:
+            f.seek(1000)
+            f.write(b"kapot")
+    vragen.clear()
+
+
+def scherm():
+    for _ in range(5):
+        if "dumped" in sh("uiautomator dump /sdcard/s.xml", ok=False):
+            return sh("cat /sdcard/s.xml")
+        time.sleep(1)
+    return ""
+
+
+def vind(patroon, x):
+    for knoop in re.findall(r"<node [^>]*>", x):
+        if re.search(rf'(?:text|content-desc)="(?:{patroon})"', knoop):
+            return [int(n) for n in re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', knoop).groups()]
+
+
+def foto(naam):
+    with open(BEELD / f"{naam}.png", "wb") as f:
+        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
+
+
+def wacht(patroon, seconden=40):
+    eind = time.time() + seconden
+    while time.time() < eind:
+        x = scherm()
+        if p := vind(patroon, x):
+            return p
+        time.sleep(1)
+    foto("vast")
+    sys.exit(f"NIET GEVONDEN: {patroon}\nOp het scherm: {re.findall(r'text=.([^<>]+?). resource', x)}")
+
+
+def tik(patroon, **k):
+    l, b, r, o = wacht(patroon, **k)
+    sh(f"input tap {(l + r) // 2} {(b + o) // 2}")
+    time.sleep(1)
+
+
+def start():
+    sh(f"am force-stop {APP}")
+    sh(f"monkey -p {APP} -c android.intent.category.LAUNCHER 1")
+    time.sleep(3)
+
+
+def code():
+    return int(re.search(r"versionCode=(\d+)", sh(f"dumpsys package {APP}"))[1])
+
+
+def zeg(goed, wat):
+    print(("GOED  " if goed else "FOUT  ") + wat, flush=True)
+    if not goed:
+        foto("fout")
+        sys.exit(1)
+
+
+def verse_app():
+    adb("uninstall", APP, ok=False)
+    adb("install", str(PROEF / "oud.apk"))
+    sh(f"pm grant {APP} {RECHT}")
+
+
+def main():
+    BEELD.mkdir(exist_ok=True)
+    WEB.mkdir(exist_ok=True)
+    srv = http.server.ThreadingHTTPServer(("0.0.0.0", 8123), functools.partial(Server, directory=str(WEB)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    sh("settings put global package_verifier_user_consent -1", ok=False)
+
+    print("1. Geen update", flush=True)
+    zet_klaar(PROEF / "oud.apk", code=4, versie="1.2")
+    verse_app()
+    oud = code()
+    start()
+    zeg(vind("Version .* is ready", scherm()) is None, "geen regel als er niets nieuws is")
+    zeg(vragen.count("/latest/download/update.txt") == 1, "precies één keer gekeken")
+    start()
+    zeg(len(vragen) == 1, "bij opnieuw openen niet nog eens")
+    tik("Settings")
+    for _ in range(6):
+        if vind("Check now", scherm()):
+            break
+        sh("input swipe 500 1500 500 500")
+    foto("1-instellingen")
+    tik("Check now")
+    wacht("You have the latest version.*")
+    zeg(True, "Check now zegt dat je bij bent")
+    foto("2-bij")
+
+    print("2. Kapotte download", flush=True)
+    zet_klaar(PROEF / "nieuw.apk", stuk=True)
+    tik("Check now")
+    tik("Version 9.1 is ready")
+    wacht("Update")
+    foto("3-blad")
+    tik("Update")
+    wacht("The download didn't work. Nothing changed.")
+    zeg(code() == oud, "kapotte download wordt niet geïnstalleerd")
+
+    print("3. Andere sleutel", flush=True)
+    zet_klaar(PROEF / "anders.apk")
+    tik("Update")
+    # de som van de vorige update.txt klopt niet met dit bestand: eerst opnieuw laten kijken
+    wacht("The download didn't work. Nothing changed.")
+    sh(f"pm clear {APP}")
+    sh(f"pm grant {APP} {RECHT}")
+    start()
+    start()
+    tik("Version 9.1 is ready")
+    tik("Update")
+    wacht("This update isn't from the maker.*")
+    foto("4-andere-sleutel")
+    zeg(code() == oud, "app met een andere sleutel wordt geweigerd")
+
+    print("4. Later en uitzetten", flush=True)
+    tik("Later")
+    start()
+    zeg(vind("Version 9.1 is ready", scherm()) is None, "na Later vandaag geen regel meer")
+
+    print("5. Echte update", flush=True)
+    zet_klaar(PROEF / "nieuw.apk")
+    sh(f"pm clear {APP}")
+    sh(f"pm grant {APP} {RECHT}")
+    start()
+    zeg(vind("Version 9.1 is ready", scherm()) is None, "verschijnt niet terwijl je bezig bent")
+    start()
+    wacht("Version 9.1 is ready")
+    foto("5-regel")
+    tik("Version 9.1 is ready")
+    tik("Update")
+    # Android vraagt één keer of deze app apps mag installeren
+    wacht("Settings|Update")
+    foto("6-android-vraagt")
+    sh(f"appops set {APP} REQUEST_INSTALL_PACKAGES allow")
+    sh("input keyevent BACK")
+    time.sleep(2)
+    start()
+    aantal = len(vragen)
+    tik("Version 9.1 is ready")
+    tik("Update")
+    wacht("Cancel")
+    zeg(len(vragen) == aantal, "al gedownload: niet nog een keer")
+    foto("7-android-installeert")
+    tik("Update|Install")
+    eind = time.time() + 60
+    while code() == oud and time.time() < eind:
+        time.sleep(2)
+    zeg(code() == 91, "de nieuwe versie staat erop")
+    time.sleep(2)
+    foto("8-klaar")
+    print("Op het scherm na afloop:", re.findall(r'text="([^"]+)"', scherm()))
+    start()
+    time.sleep(2)
+    zeg(vind("Version .* is ready", scherm()) is None, "daarna is de regel weg")
+    zeg("granted=true" in re.search(rf"{RECHT}: .*", sh(f"dumpsys package {APP}"))[0], "rechten zijn gebleven")
+    foto("9-nieuw")
+    print("ALLES GOED")
+
+
+if __name__ == "__main__":
+    main()

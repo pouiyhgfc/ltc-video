@@ -11,8 +11,12 @@ android {
         applicationId = "nl.ltc.video"
         minSdk = 33
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.1"
+        // -Pcode en -Pnaam alleen voor de proef met updates (hulp/update_proef.py)
+        versionCode = providers.gradleProperty("code").orNull?.toInt() ?: 4
+        versionName = providers.gradleProperty("naam").orNull ?: "1.2"
+        // hier kijkt de app naar updates; bij de proef is dat de computer zelf, zonder https
+        val proefbron = providers.gradleProperty("updates").orNull
+        manifestPlaceholders += mapOf("updates" to (proefbron ?: "https://github.com/pouiyhgfc/ltc-video/releases/"), "zonderSlot" to (proefbron != null).toString())
         // gewone telefoons; x86_64 alleen voor de proeftelefoon op de computer (-Pproef)
         ndk { abiFilters += if (providers.gradleProperty("proef").isPresent) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a") }
     }
