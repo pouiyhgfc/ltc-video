@@ -6,7 +6,7 @@ A simple video player for Android. It shows videos from the folders you choose, 
 
 ## What it does
 
-- **Your folders only.** Tap the folder button (**Choose folders**) to turn folders on or off. Turning a folder on includes what's inside it.
+- **Your folders only.** Tap the gear (**Settings**) to turn folders on or off. Turning a folder on includes what's inside it.
 - **Continue watching.** Picks up where you stopped.
 - **Swipe and tap.** Swipe sideways to move through the video, up or down on the left for brightness and on the right for volume. Double-tap the left or right side to jump 10 seconds. Press and hold for 2× speed.
 - **Subtitles and audio.** Choose a track in the video, or **Choose file** for a separate file such as `.srt`.
@@ -15,24 +15,32 @@ A simple video player for Android. It shows videos from the folders you choose, 
 
 ## Install
 
-1. On your phone, tap [this download link](https://github.com/pouiyhgfc/ltc-video/raw/download/LTC-Video.apk). Your browser may warn about `.apk` files: choose to download anyway.
+1. On your phone, tap [this download link](https://github.com/pouiyhgfc/ltc-video/releases/latest/download/LTC-Video.apk). Your browser may warn about `.apk` files: choose to download anyway.
 2. Open the file. Android asks once whether your browser may install apps: allow it, go back and tap **Install**.
 3. Open LTC Video. Tap **Allow access** so it can see your videos.
 
-You need Android 13 or newer and a 64-bit (arm64) phone, which is nearly every phone from recent years. Updates install over the old version and keep your settings.
+You need Android 13 or newer and a 64-bit (arm64) phone, which is nearly every phone from recent years.
+
+### Updates
+
+When there's a new version, a line appears at the top the next time you open the app. Tap **View** to see what's new and **Update** to install it. Your settings stay.
+
+The first time, Android asks whether LTC Video may install apps. Allow it, go back and tap **Update** again. Android then shows its own install screen.
+
+You can turn this off under **Settings**, **Look for updates**. **Check now** keeps working. Version 1.1.1 and older can't do this yet: install the new version once from the download link.
 
 To open videos from other apps with it: tap a video in, for example, your file manager, choose LTC Video and then **Always**. If another app opens by itself, go to that app's info in Android settings and clear its defaults.
 
 ## Good to know
 
-- Android asks you to confirm each time you move something to the trash. To skip that, go to **Choose folders**, scroll down and turn on **Without Android asking**.
+- Android asks you to confirm each time you move something to the trash. To skip that, go to **Settings**, scroll down and turn on **Without Android asking**.
 - It only plays videos on your phone. No streaming.
 - When Android asks for access, choose all videos. With only a few selected, the app shows just those.
 - Tested on an emulator. Very large (4K) videos have not been tested on a real phone yet.
 
 ## Privacy
 
-The app has no internet permission, so it can't send anything. No account, no ads, no tracking. If you have Android's own backup turned on, that backup also holds what this app remembers, such as your settings, what you opened and where you stopped.
+The app uses the internet for one thing: looking on GitHub for a new version, at most once a day, and downloading it if you tap **Update**. Nothing about you or your videos is sent. As with any website, GitHub does see your IP address. You can turn it off in **Settings**. No account, no ads, no tracking. If you have Android's own backup turned on, that backup also holds what this app remembers, such as your settings, what you opened and where you stopped.
 
 ## Build it yourself
 
