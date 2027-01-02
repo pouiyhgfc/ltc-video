@@ -77,6 +77,10 @@ def wacht(patroon, seconden=40):
             return p
         time.sleep(1)
     foto("vast")
+    adb("root", ok=False)
+    time.sleep(3)
+    print("gevraagd:", vragen, "\nopgeslagen:", sh(f"cat /data/data/{APP}/shared_prefs/updates.xml; date +%s", ok=False), flush=True)
+    print(sh(f"logcat -d -t 4000 | grep -E 'Force stopping|Killing|am_|AndroidRuntime|{APP}' | tail -40", ok=False), flush=True)
     sys.exit(f"NIET GEVONDEN: {patroon}\nOp het scherm: {re.findall(r'text=.([^<>]+?). resource', x)}")
 
 
@@ -180,14 +184,15 @@ def main():
 
     print("5. Echte update", flush=True)
     zet_klaar(PROEF / "nieuw.apk")
-    sh(f"pm clear {APP}")
-    sh(f"pm grant {APP} {RECHT}")
-    vragen.clear()
-    start()
-    wacht_op_kijken()
-    zeg(vind("Version 9.1 is ready", scherm()) is None, "verschijnt niet terwijl je bezig bent")
-    start()
-    wacht("Version 9.1 is ready")
+    for keer in range(5):  # een nieuwe app vindt hem altijd, en laat hem pas bij de volgende keer openen zien
+        sh(f"pm clear {APP}")
+        sh(f"pm grant {APP} {RECHT}")
+        vragen.clear()
+        start()
+        wacht_op_kijken()
+        zeg(vind("Version 9.1 is ready", scherm()) is None, f"verschijnt niet terwijl je bezig bent ({keer + 1})")
+        start()
+        wacht("Version 9.1 is ready")
     foto("5-regel")
     tik("Version 9.1 is ready")
     tik("Update")
