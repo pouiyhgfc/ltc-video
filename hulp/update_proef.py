@@ -92,6 +92,15 @@ def start():
     time.sleep(3)
 
 
+def wacht_op_kijken():
+    """Tot de app heeft gekeken, en nog even of hij het niet vaker doet."""
+    eind = time.time() + 30
+    while not vragen and time.time() < eind:
+        time.sleep(0.5)
+    time.sleep(3)
+    return vragen.count("/latest/download/update.txt")
+
+
 def code():
     return int(re.search(r"versionCode=(\d+)", sh(f"dumpsys package {APP}"))[1])
 
@@ -122,8 +131,8 @@ def main():
     verse_app()
     oud = code()
     start()
+    zeg(wacht_op_kijken() == 1, "precies één keer gekeken")
     zeg(vind("Version .* is ready", scherm()) is None, "geen regel als er niets nieuws is")
-    zeg(vragen.count("/latest/download/update.txt") == 1, "precies één keer gekeken")
     start()
     zeg(len(vragen) == 1, "bij opnieuw openen niet nog eens")
     tik("Settings")
@@ -154,7 +163,9 @@ def main():
     wacht("The download didn't work. Nothing changed.")
     sh(f"pm clear {APP}")
     sh(f"pm grant {APP} {RECHT}")
+    vragen.clear()
     start()
+    wacht_op_kijken()
     start()
     tik("Version 9.1 is ready")
     tik("Update")
@@ -171,7 +182,9 @@ def main():
     zet_klaar(PROEF / "nieuw.apk")
     sh(f"pm clear {APP}")
     sh(f"pm grant {APP} {RECHT}")
+    vragen.clear()
     start()
+    wacht_op_kijken()
     zeg(vind("Version 9.1 is ready", scherm()) is None, "verschijnt niet terwijl je bezig bent")
     start()
     wacht("Version 9.1 is ready")
