@@ -49,7 +49,11 @@ def zet_klaar(apk, code=91, versie="9.1", stuk=False):
 def scherm():
     for _ in range(5):
         if "dumped" in sh("uiautomator dump /sdcard/s.xml", ok=False):
-            return sh("cat /sdcard/s.xml")
+            x = sh("cat /sdcard/s.xml")
+            if "isn&apos;t responding" not in x and "isn't responding" not in x:
+                return x
+            l, b, r, o = vind("Wait", x)  # de telefoon zelf is traag, niet de app
+            sh(f"input tap {(l + r) // 2} {(b + o) // 2}")
         time.sleep(1)
     return ""
 
@@ -111,6 +115,7 @@ def main():
     srv = http.server.ThreadingHTTPServer(("0.0.0.0", 8123), functools.partial(Server, directory=str(WEB)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     sh("settings put global package_verifier_user_consent -1", ok=False)
+    sh("settings put global hide_error_dialogs 1", ok=False)
 
     print("1. Geen update", flush=True)
     zet_klaar(PROEF / "oud.apk", code=4, versie="1.2")
