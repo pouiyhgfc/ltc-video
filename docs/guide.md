@@ -15,7 +15,7 @@ A simple video player for Android. It shows videos from the folders you choose, 
 
 ## Install
 
-1. On your phone, tap [this download link](https://github.com/pouiyhgfc/ltc-video/raw/download/LTC-Video.apk). Your browser may warn about `.apk` files: choose to download anyway.
+1. On your phone, tap [this download link](https://github.com/pouiyhgfc/ltc-video/releases/latest/download/LTC-Video.apk). Your browser may warn about `.apk` files: choose to download anyway.
 2. Open the file. Android asks once whether your browser may install apps: allow it, go back and tap **Install**.
 3. Open LTC Video. Tap **Allow access** so it can see your videos.
 
