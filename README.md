@@ -1,5 +1,7 @@
 # LTC Video
 
+[<img src="docs/download.svg" alt="Download LTC Video" width="360">](https://github.com/pouiyhgfc/ltc-video/raw/download/LTC-Video.apk)
+
 A simple video player for Android. It shows videos from the folders you choose, not everything on your phone. You start with just Downloads.
 
 ## What it does
@@ -13,7 +15,7 @@ A simple video player for Android. It shows videos from the folders you choose, 
 
 ## Install
 
-1. On your phone, open [Releases](https://github.com/pouiyhgfc/ltc-video/releases) and download the `.apk` file.
+1. On your phone, tap the **Download** button above, or [this link](https://github.com/pouiyhgfc/ltc-video/raw/download/LTC-Video.apk). Your browser may warn about `.apk` files: choose to download anyway.
 2. Open the file. Android asks once whether your browser may install apps: allow it, go back and tap **Install**.
 3. Open LTC Video. Tap **Allow access** so it can see your videos.
 
@@ -40,7 +42,7 @@ You need JDK 21 and the Android SDK (platform 37).
 ./gradlew testDebugUnitTest :app:assembleRelease
 ```
 
-The app ends up in `app/build/outputs/apk/release/`. Without the signing key you get a test version, signed with Android's own debug key. Android won't install that over a version from Releases: remove that one first, which also removes its settings.
+The app ends up in `app/build/outputs/apk/release/`. Without the signing key you get a test version, signed with Android's own debug key. Android won't install that over the version from the Download button: remove that one first, which also removes its settings.
 
 Notes on how it's built (in Dutch): [docs/techniek.md](docs/techniek.md).
 
