@@ -1,3 +1,1 @@
-- The app now tells you when there is a new version, and can install it for you
-- It looks on GitHub at most once a day. You can turn that off in Settings
-- Folders, deleting and updates are now together under Settings
+- The first update you can install from inside the app
