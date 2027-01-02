@@ -30,8 +30,8 @@ import kotlinx.coroutines.launch
 /** Eigen naam, zodat hij niet botst met een FileProvider van de app zelf. Deelt alleen de map met de gedownloade update. */
 class UpdateBestanden : FileProvider()
 
-/** [nieuw]: nieuwer dan deze app. [deel]: 0 tot 1 tijdens het downloaden, anders null. */
-data class UpdateStand(val aan: Boolean, val nieuw: Uitgave? = null, val kijkt: Boolean = false, val deel: Float? = null, val melding: String? = null)
+/** [nieuw]: nieuwer dan deze app. [gekeken]: wanneer het kijken voor het laatst lukte, of 0. [deel]: 0 tot 1 tijdens het downloaden, anders null. */
+data class UpdateStand(val aan: Boolean, val gekeken: Long = 0, val nieuw: Uitgave? = null, val kijkt: Boolean = false, val deel: Float? = null, val melding: String? = null)
 
 /**
  * Updates vanuit de app zelf. Kijkt hooguit één keer per dag op GitHub, en installeert alleen als jij dat kiest.
@@ -48,7 +48,7 @@ class Updates private constructor(private val app: Context) {
 
     val versie: String get() = eigen.versionName.orEmpty()
 
-    private val _stand = MutableStateFlow(UpdateStand(aan = opslag.getBoolean(AAN, true), nieuw = bewaard()))
+    private val _stand = MutableStateFlow(UpdateStand(aan = opslag.getBoolean(AAN, true), gekeken = opslag.getLong(GELUKT, 0), nieuw = bewaard()))
     val stand: StateFlow<UpdateStand> = _stand
 
     init {
@@ -80,13 +80,13 @@ class Updates private constructor(private val app: Context) {
             opslag.edit { putLong(GEPROBEERD, nu) }
             val melding = try {
                 ververs()
-                if (bewaard() == null) "You have the latest version" else null
+                null
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) { // ook een SecurityException, als Android het netwerk voor deze app dichtzet
                 "Couldn't check. Are you online?"
             }
-            _stand.update { it.copy(kijkt = false, nieuw = bewaard(), melding = melding.takeIf { meteen }) }
+            _stand.update { it.copy(kijkt = false, nieuw = bewaard(), gekeken = opslag.getLong(GELUKT, 0), melding = melding.takeIf { meteen }) }
         }
     }
 
@@ -124,7 +124,8 @@ class Updates private constructor(private val app: Context) {
             _stand.update { it.copy(melding = melding) }
             // misschien is de uitgave intussen vervangen of ingetrokken: dan werkt de volgende poging wel
             if (melding != null) try { ververs() } catch (e: Exception) { if (e is CancellationException) throw e }
-            _stand.update { it.copy(nieuw = bewaard()) }
+            val weg = melding != null && bewaard() == null
+            _stand.update { it.copy(nieuw = bewaard(), gekeken = opslag.getLong(GELUKT, 0), melding = if (weg) "That update was withdrawn. You're up to date." else melding) }
         }
     }
 

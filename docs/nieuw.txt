@@ -1,1 +1,2 @@
-- The first update you can install from inside the app
+- Settings now shows your version at the top, with a button to check for updates
+- The button stays there when an update is ready

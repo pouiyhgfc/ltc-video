@@ -12,8 +12,8 @@ android {
         minSdk = 33
         targetSdk = 36
         // -Pcode en -Pnaam alleen voor de proef met updates (hulp/update_proef.py)
-        versionCode = providers.gradleProperty("code").orNull?.toInt() ?: 5
-        versionName = providers.gradleProperty("naam").orNull ?: "1.2.1"
+        versionCode = providers.gradleProperty("code").orNull?.toInt() ?: 6
+        versionName = providers.gradleProperty("naam").orNull ?: "1.2.2"
         // hier kijkt de app naar updates; bij de proef is dat de computer zelf, zonder https
         val proefbron = providers.gradleProperty("updates").orNull
         manifestPlaceholders += mapOf("updates" to (proefbron ?: "https://github.com/pouiyhgfc/ltc-video/releases/"), "zonderSlot" to (proefbron != null).toString())

@@ -102,7 +102,7 @@ private fun UpdateBlad(updates: Updates, stand: UpdateStand, nieuw: Uitgave, onL
     }
 }
 
-/** Voor het instellingenscherm: aan of uit, en nu kijken. */
+/** Bovenaan de instellingen: welke versie je hebt, een knop om te kijken, en of de app het zelf doet. */
 @Composable
 fun UpdateInstelling() {
     val context = LocalContext.current
@@ -111,25 +111,30 @@ fun UpdateInstelling() {
     var open by rememberSaveable { mutableStateOf(false) }
     val nieuw = stand.nieuw
     LaunchedEffect(nieuw == null) { if (nieuw == null) open = false } // ingetrokken: springt later niet vanzelf weer open
-    Kopje("Updates")
+    Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 8.dp)) {
+        Text("Version ${updates.versie}", style = MaterialTheme.typography.titleLarge, color = LtcKleuren.tekst)
+        Uitleg(
+            when {
+                stand.kijkt -> "Checking for updates"
+                stand.melding != null -> stand.melding.orEmpty()
+                nieuw != null -> "Version ${nieuw.versie} is ready to install"
+                stand.gekeken > 0 -> "You're up to date. Checked ${momentTekst(stand.gekeken)}."
+                else -> "Not checked for updates yet"
+            },
+            Modifier.padding(top = 2.dp, bottom = 12.dp),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (nieuw != null) HoofdKnop("Update to ${nieuw.versie}", { open = true })
+            StilleKnop("Check for updates", { updates.kijk(meteen = true) }, aan = !stand.kijkt && stand.deel == null)
+        }
+    }
     Rij(
-        titel = "Look for updates",
-        onder = if (stand.aan) "On: once a day, on GitHub" else "Off: only when you check yourself",
+        titel = "Check automatically",
+        onder = if (stand.aan) "On: once a day, on GitHub" else "Off: only when you tap the button",
         onClick = { updates.zetAan(!stand.aan) },
         modifier = Modifier.semantics { role = Role.Checkbox; toggleableState = if (stand.aan) ToggleableState.On else ToggleableState.Off },
         links = { Icon(painterResource(R.drawable.ic_ververs), null, tint = LtcKleuren.neutraal) },
         rechts = { Vinkje(stand.aan) },
-    )
-    Rij(
-        titel = if (nieuw != null) "Version ${nieuw.versie} is ready" else "Check now",
-        onder = when {
-            stand.kijkt -> "Checking"
-            nieuw != null -> "You have ${updates.versie}"
-            stand.melding != null -> "${stand.melding} (${updates.versie})"
-            else -> "You have version ${updates.versie}"
-        },
-        onClick = { if (nieuw != null) open = true else updates.kijk(meteen = true) },
-        links = { Icon(painterResource(R.drawable.ic_bestand), null, tint = if (nieuw != null) LtcKleuren.accent else LtcKleuren.neutraal) },
     )
     if (open && nieuw != null) UpdateBlad(updates, stand, nieuw, onLater = { updates.later(); open = false }, onSluit = { open = false })
 }

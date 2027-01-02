@@ -27,7 +27,7 @@ When there's a new version, a line appears at the top the next time you open the
 
 The first time, Android asks whether LTC Video may install apps. Allow it, go back and tap **Update** again. Android then shows its own install screen.
 
-You can turn this off under **Settings**, **Look for updates**. **Check now** keeps working. Version 1.1.1 and older can't do this yet: install the new version once from the download link.
+**Settings** shows your version at the top, with the button **Check for updates**. Turn off **Check automatically** if you only want to check yourself. Version 1.1.1 and older can't do this yet: install the new version once from the download link.
 
 To open videos from other apps with it: tap a video in, for example, your file manager, choose LTC Video and then **Always**. If another app opens by itself, go to that app's info in Android settings and clear its defaults.
 

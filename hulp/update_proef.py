@@ -1,7 +1,7 @@
 """Speelt een update na op een nagebootste telefoon: oude app erop, nieuwe op een eigen servertje, en dan op de knoppen drukken.
 
 Verwacht in de map PROEF: oud.apk, nieuw.apk (versie 9.1, zelfde sleutel), anders.apk (andere sleutel). Schermbeelden komen in PROEF/beeld.
-Gebruik: python3 hulp/update_proef.py PROEF nl.ltc.video android.permission.READ_MEDIA_VIDEO
+Gebruik: python3 hulp/update_proef.py PROEF APP-ID RECHT, met als recht bijvoorbeeld android.permission.READ_MEDIA_VIDEO, alle-bestanden of geen.
 """
 import functools, http.server, os, re, shutil, subprocess, sys, threading, time
 from pathlib import Path
@@ -113,7 +113,7 @@ def wacht_op_kijken():
 def schoon():
     """Alsof hij net is geïnstalleerd, en één keer geopend."""
     sh(f"pm clear {APP}")
-    sh(f"pm grant {APP} {RECHT}")
+    geef_recht()
     time.sleep(3)  # Android sluit de app na het wissen soms nog een keer af
     vragen.clear()
     start()
@@ -124,13 +124,17 @@ def schoon():
 def naar_updates():
     tik("Settings")
     for _ in range(6):
-        if vind("Check now|Version .* is ready", scherm()):
+        if vind("Check for updates", scherm()):
             break
-        sh("input swipe 500 1500 500 500")
+        time.sleep(1)
 
 
 def code():
     return int(re.search(r"versionCode=(\d+)", sh(f"dumpsys package {APP}"))[1])
+
+
+def versienaam():
+    return re.search(r"versionName=(\S+)", sh(f"dumpsys package {APP}"))[1]
 
 
 def zeg(goed, wat):
@@ -140,10 +144,23 @@ def zeg(goed, wat):
         sys.exit(1)
 
 
+def geef_recht():
+    if RECHT == "alle-bestanden":
+        sh(f"appops set --uid {APP} MANAGE_EXTERNAL_STORAGE allow")
+    elif RECHT != "geen":
+        sh(f"pm grant {APP} {RECHT}")
+
+
+def heeft_recht():
+    if RECHT == "alle-bestanden":
+        return "allow" in sh(f"appops get {APP} MANAGE_EXTERNAL_STORAGE")
+    return RECHT == "geen" or "granted=true" in re.search(rf"{RECHT}: .*", sh(f"dumpsys package {APP}"))[0]
+
+
 def verse_app():
     adb("uninstall", APP, ok=False)
     adb("install", str(PROEF / "oud.apk"))
-    sh(f"pm grant {APP} {RECHT}")
+    geef_recht()
 
 
 def main():
@@ -162,7 +179,7 @@ def main():
         sys.exit("De nagebootste telefoon krijgt geen netwerk")
 
     print("1. Geen update", flush=True)
-    zet_klaar(PROEF / "oud.apk", code=4, versie="1.2")
+    zet_klaar(PROEF / "oud.apk", code=1, versie="1.0")
     verse_app()
     oud = code()
     start()
@@ -174,15 +191,19 @@ def main():
     zeg(len(vragen) == 1, "bij opnieuw openen niet nog eens")
     naar_updates()
     foto("1-instellingen")
-    tik("Check now")
-    wacht("You have the latest version.*")
-    zeg(True, "Check now zegt dat je bij bent")
+    zeg(vind(re.escape(f"Version {versienaam()}"), scherm()), "de versie staat in de instellingen")
+    tik("Check for updates")
+    wacht("You're up to date. Checked today .*|You&apos;re up to date. Checked today .*")
+    zeg(True, "de knop zegt dat je bij bent")
     foto("2-bij")
 
     print("2. Kapotte download", flush=True)
     zet_klaar(PROEF / "nieuw.apk", stuk=True)
-    tik("Check now")
-    tik("Version 9.1 is ready")
+    tik("Check for updates")
+    wacht("Version 9.1 is ready to install")
+    foto("2b-klaar")
+    zeg(vind("Check for updates", scherm()), "de checkknop blijft staan als er een update is")
+    tik("Update to 9.1")
     wacht("Update")
     foto("3-blad")
     tik("Update")
@@ -206,12 +227,12 @@ def main():
     zeg(vind("Version 9.1 is ready", scherm()) is None, "na Later vandaag geen regel meer")
 
     print("4b. Uitgave ingetrokken", flush=True)
-    zet_klaar(PROEF / "oud.apk", code=4, versie="1.2")
+    zet_klaar(PROEF / "oud.apk", code=1, versie="1.0")
     shutil.rmtree(WEB / "download")
     naar_updates()
-    tik("Version 9.1 is ready")
+    tik("Update to 9.1")
     tik("Update")
-    wacht("Check now")
+    wacht("That update was withdrawn.*")
     zeg(True, "een ingetrokken uitgave verdwijnt vanzelf")
 
     print("5. Echte update", flush=True)
@@ -250,7 +271,7 @@ def main():
     start()
     time.sleep(2)
     zeg(vind("Version .* is ready", scherm()) is None, "daarna is de regel weg")
-    zeg("granted=true" in re.search(rf"{RECHT}: .*", sh(f"dumpsys package {APP}"))[0], "rechten zijn gebleven")
+    zeg(heeft_recht(), "rechten zijn gebleven")
     foto("9-nieuw")
     print("ALLES GOED")
 
