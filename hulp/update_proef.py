@@ -205,7 +205,7 @@ def main():
     tik("Version 9.1 is ready")
     tik("Update")
     # Android vraagt één keer of deze app apps mag installeren
-    wacht(".*not allowed to install.*")
+    wacht(".*allowed to install unknown apps.*")
     foto("6-android-vraagt")
     aantal = len(vragen)
     tik("Settings")
